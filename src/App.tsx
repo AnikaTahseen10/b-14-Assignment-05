@@ -1,50 +1,114 @@
 
+import { useEffect, useState } from 'react'
+import { ToastContainer, toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
+
 import Navbar from './components/Navbar'
+import Hero from './components/Hero'
+import TechnologyCard from './components/TechnologyCard'
+import YourStack from './components/YourStack'
+import InfoSections from './components/InfoSections'
+import Footer from './components/Footer'
+import type { Technology } from './types/technology'
 
-const App = () => {
+function App() {
+  const [technologies, setTechnologies] = useState<Technology[]>([])
+  const [stack, setStack] = useState<Technology[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  // Load technologies dynamically from public/technologies.json
+  useEffect(() => {
+    const controller = new AbortController()
+
+    const load = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.BASE_URL}technologies.json`, {
+          signal: controller.signal,
+        })
+        if (!res.ok) throw new Error(`Request failed (${res.status})`)
+        const data: Technology[] = await res.json()
+        setTechnologies(data)
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          setError('Could not load technologies. Please refresh the page.')
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }
+
+    load()
+    return () => controller.abort()
+  }, [])
+
+  const handleAdd = (tech: Technology) => {
+    if (stack.some((item) => item.id === tech.id)) {
+      toast.warn(`${tech.name} is already in your stack`)
+      return
+    }
+    setStack((prev) => [...prev, tech])
+    toast.success(`${tech.name} added to your stack`)
+  }
+
+  const handleRemove = (tech: Technology) => {
+    setStack((prev) => prev.filter((item) => item.id !== tech.id))
+    toast.info(`${tech.name} removed from your stack`)
+  }
+
+  const handleRemoveAll = () => {
+    if (stack.length === 0) return
+    setStack([])
+    toast.info('All technologies removed from your stack')
+  }
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
+    <>
       <Navbar />
-
       <main>
-        <section id="home" className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-          <h1 className="text-4xl font-bold text-slate-900 md:text-5xl">
-            Build Modern Web Apps with <span className="text-pink-600">Dev Stack</span>
-          </h1>
-          <p className="mt-4 max-w-xl text-slate-600">
-            Explore the tools, frameworks and projects that power today's fastest websites.
-          </p>
+        <Hero />
+
+        <section id="technologies">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+              Explore the <span className="text-brand-gradient">Technologies</span>
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Pick one technology per category to build your ideal stack.
+            </p>
+
+            {loading ? (
+              <div className="flex flex-col items-center justify-center gap-4 py-24" role="status">
+                <div className="spinner" />
+                <p className="text-sm text-slate-500">Loading technologies…</p>
+              </div>
+            ) : error ? (
+              <p className="py-24 text-center text-sm text-red-500">{error}</p>
+            ) : (
+              <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {technologies.map((tech) => (
+                    <TechnologyCard
+                      key={tech.id}
+                      tech={tech}
+                      isAdded={stack.some((item) => item.id === tech.id)}
+                      onAdd={handleAdd}
+                    />
+                  ))}
+                </div>
+
+                <YourStack items={stack} onRemove={handleRemove} onRemoveAll={handleRemoveAll} />
+              </div>
+            )}
+          </div>
         </section>
 
-        <section id="technologies" className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-          <h2 className="text-3xl font-bold text-slate-900">Technologies</h2>
-          <p className="mt-4 max-w-xl text-slate-600">
-            React, TypeScript, Tailwind CSS and Vite make up the core of our modern frontend toolkit.
-          </p>
-        </section>
-
-        <section id="projects" className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-          <h2 className="text-3xl font-bold text-slate-900">Projects</h2>
-          <p className="mt-4 max-w-xl text-slate-600">
-            Browse real-world projects like dashboards, e-commerce stores and portfolio sites.
-          </p>
-        </section>
-
-        <section id="about" className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-          <h2 className="text-3xl font-bold text-slate-900">About</h2>
-          <p className="mt-4 max-w-xl text-slate-600">
-            Dev Stack is a learning hub that helps developers grow through practical, hands-on work.
-          </p>
-        </section>
-
-        <section id="contact" className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-          <h2 className="text-3xl font-bold text-slate-900">Contact</h2>
-          <p className="mt-4 max-w-xl text-slate-600">
-            Have a question or an idea? Reach out and we'll get back to you within a day.
-          </p>
-        </section>
+        <InfoSections />
       </main>
-    </div>
+      <Footer />
+
+      <ToastContainer position="top-right" autoClose={2500} newestOnTop pauseOnHover />
+    </>
   )
 }
 
