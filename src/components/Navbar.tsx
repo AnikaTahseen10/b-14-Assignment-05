@@ -4,8 +4,7 @@ import Logo from './Logo'
 import { scrollToSection } from '../utils/scroll'
 
 const navLinks = [
-  { label: 'Home', id: 'home' },
-  { label: 'Technologies', id: 'technologies' },
+  
   { label: 'Projects', id: 'projects' },
   { label: 'About', id: 'about' },
   { label: 'Contact', id: 'contact' },

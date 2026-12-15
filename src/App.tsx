@@ -7,7 +7,6 @@ import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import TechnologyCard from './components/TechnologyCard'
 import YourStack from './components/YourStack'
-import InfoSections from './components/InfoSections'
 import Footer from './components/Footer'
 import type { Technology } from './types/technology'
 
@@ -103,7 +102,7 @@ function App() {
           </div>
         </section>
 
-        <InfoSections />
+        
       </main>
       <Footer />
 

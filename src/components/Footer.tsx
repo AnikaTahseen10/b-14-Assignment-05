@@ -12,14 +12,13 @@ const columns: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: 'Home', section: 'home' },
       { label: 'Technologies', section: 'technologies' },
-      { label: 'Projects', section: 'projects' },
+      
     ],
   },
   {
     title: 'Company',
     links: [
-      { label: 'About', section: 'about' },
-      { label: 'Contact', section: 'contact' },
+      
       { label: 'Careers' },
     ],
   },

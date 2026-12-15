@@ -18,7 +18,7 @@ const Hero = () => (
 
         <div className="mt-8 flex flex-wrap gap-4">
           <button
-            onClick={() => scrollToSection('technologies')}
+           
             className="btn-gradient rounded-lg px-6 py-3 text-sm font-semibold"
           >
             Explore Technologies
