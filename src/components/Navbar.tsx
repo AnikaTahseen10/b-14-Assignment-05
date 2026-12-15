@@ -1,39 +1,68 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Menu, X } from 'lucide-react'
+import Logo from './Logo'
+import { scrollToSection } from '../utils/scroll'
 
 const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'Technologies', href: '#technologies' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', id: 'home' },
+  { label: 'Technologies', id: 'technologies' },
+  { label: 'Projects', id: 'projects' },
+  { label: 'About', id: 'about' },
+  { label: 'Contact', id: 'contact' },
 ]
 
 const Navbar = () => {
-  const [active, setActive] = useState('Home')
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [active, setActive] = useState('home')
+  const [open, setOpen] = useState(false)
+
+  // highlight the link of the section currently in view
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id)
+        })
+      },
+      { rootMargin: '-40% 0px -55% 0px' },
+    )
+    navLinks.forEach(({ id }) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [])
+
+  const go = (id: string) => {
+    scrollToSection(id)
+    setActive(id)
+    setOpen(false)
+  }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/90 backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        {/* Left: logo + brand name */}
-        <a href="#home" className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 to-purple-600 text-xs font-bold text-white">
-            DS
-          </span>
-          <span className="text-lg font-bold text-slate-900">
-            Dev <span className="text-pink-600">Stack</span>
-          </span>
+    <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur">
+      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <a
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault()
+            go('home')
+          }}
+        >
+          <Logo />
         </a>
 
-        {/* Center: nav links (desktop) */}
+        {/* Desktop links */}
         <ul className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => (
-            <li key={link.label}>
+            <li key={link.id}>
               <a
-                href={link.href}
-                onClick={() => setActive(link.label)}
+                href={`#${link.id}`}
+                onClick={(e) => {
+                  e.preventDefault()
+                  go(link.id)
+                }}
                 className={`text-sm font-medium transition-colors hover:text-pink-600 ${
-                  active === link.label ? 'text-pink-600' : 'text-slate-600'
+                  active === link.id ? 'text-pink-600' : 'text-slate-600'
                 }`}
               >
                 {link.label}
@@ -42,46 +71,41 @@ const Navbar = () => {
           ))}
         </ul>
 
-        {/* Right: auth buttons (desktop) */}
+        {/* Desktop actions */}
         <div className="hidden items-center gap-5 md:flex">
-          <button className="cursor-pointer text-sm font-medium text-slate-800 transition-colors hover:text-pink-600">
+          <button className="text-sm font-medium text-slate-800 hover:text-pink-600">
             Sign In
           </button>
-          <button className="cursor-pointer rounded-full bg-pink-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-pink-700">
+          <button className="btn-gradient rounded-full px-6 py-2.5 text-sm font-semibold">
             Sign Up
           </button>
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile toggle */}
         <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="cursor-pointer rounded-md p-2 text-slate-700 md:hidden"
+          className="rounded-md p-2 text-slate-700 md:hidden"
+          onClick={() => setOpen((v) => !v)}
           aria-label="Toggle menu"
+          aria-expanded={open}
         >
-          <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            {menuOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            )}
-          </svg>
+          {open ? <X size={24} /> : <Menu size={24} />}
         </button>
       </nav>
 
-      {/* Mobile dropdown */}
-      {menuOpen && (
-        <div className="border-t border-gray-100 bg-white px-6 py-4 md:hidden">
-          <ul className="flex flex-col gap-4">
+      {/* Mobile menu */}
+      {open && (
+        <div className="border-t border-slate-100 bg-white px-4 pb-5 md:hidden">
+          <ul className="flex flex-col gap-1 pt-3">
             {navLinks.map((link) => (
-              <li key={link.label}>
+              <li key={link.id}>
                 <a
-                  href={link.href}
-                  onClick={() => {
-                    setActive(link.label)
-                    setMenuOpen(false)
+                  href={`#${link.id}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    go(link.id)
                   }}
-                  className={`text-sm font-medium ${
-                    active === link.label ? 'text-pink-600' : 'text-slate-600'
+                  className={`block rounded-lg px-3 py-2 text-sm font-medium ${
+                    active === link.id ? 'bg-pink-50 text-pink-600' : 'text-slate-700'
                   }`}
                 >
                   {link.label}
@@ -89,9 +113,9 @@ const Navbar = () => {
               </li>
             ))}
           </ul>
-          <div className="mt-5 flex items-center gap-5">
+          <div className="mt-4 flex items-center gap-4 px-3">
             <button className="text-sm font-medium text-slate-800">Sign In</button>
-            <button className="rounded-full bg-pink-600 px-6 py-2.5 text-sm font-semibold text-white">
+            <button className="btn-gradient rounded-full px-6 py-2.5 text-sm font-semibold">
               Sign Up
             </button>
           </div>
